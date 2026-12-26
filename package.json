@@ -1,7 +1,7 @@
 {
   "name": "pebble-paint-plugin",
   "author": "iginoc",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "keywords": [
     "pebble-app"
   ],
@@ -13,6 +13,7 @@
     "displayName": "PEBBLE PAINT PLUGIN",
     "uuid": "a8716e2c-b500-46c1-b466-aced17f96493",
     "sdkVersion": "3",
+    "manifestVersion": 2,
     "enableMultiJS": true,
     "targetPlatforms": [
       "aplite",

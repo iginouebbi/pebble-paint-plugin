@@ -44,7 +44,7 @@
     "plugin": {
       "uuid": "a8716e2c-b500-46c1-b466-aced17f96493",
       "name": "PEBBLE PAINT PLUGIN",
-      "description": "Disegna dal telefono in tempo reale sul Pebble e condividi il disegno con le app e le watchface compatibili.",
+      "description": "Draw on your phone, live on your Pebble, and share the drawing with compatible apps and watchfaces.",
       "script": "src/plugin/index.js",
       "sources": [
         {

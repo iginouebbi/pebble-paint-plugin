@@ -1,16 +1,19 @@
 # PEBBLE PAINT PLUGIN
 
-Plugin Pebble derivato dall'app [Pebble Paint](https://github.com/iginoc/pebble-paint),
-strutturato come il plugin demo [Image](https://github.com/coredevices/pebble-apps/tree/main/image)
-di Core Devices: niente codice sul watch, solo JavaScript sul telefono e una
-pagina impostazioni.
+Watchapp + plugin Pebble derivato dall'app [Pebble Paint](https://github.com/iginoc/pebble-paint),
+con la parte plugin strutturata come il demo [Image](https://github.com/coredevices/pebble-apps/tree/main/image)
+di Core Devices.
 
-Disegni dal telefono nella pagina **Impostazioni** del plugin (pennelli a
-sinistra, colori a destra, tavolozza per il colore personalizzato, **Pulisci**
-azzera e imposta lo sfondo). Con **Salva disegno** il disegno viene pubblicato
-come sorgente immagine: le app e le watchface compatibili possono leggerlo e
-mostrarlo, per esempio come sfondo. **Rimuovi disegno salvato** interrompe le
-nuove letture e aggiorna gli iscritti.
+La funzione principale è quella originale: apri PEBBLE PAINT PLUGIN sul watch,
+poi la sua pagina **Impostazioni** nell'app Pebble, e disegni dal telefono
+**in tempo reale** su entrambi gli schermi (pennelli a sinistra, colori a
+destra, tavolozza per il colore personalizzato, **Pulisci** azzera e imposta
+lo sfondo). L'app deve restare aperta sul watch per ricevere i tratti live.
+
+In più, con **Fine** il disegno viene anche pubblicato come sorgente immagine
+del plugin: le app e le watchface compatibili possono leggerlo e mostrarlo,
+per esempio come sfondo. **Rimuovi disegno dal plugin** interrompe le nuove
+letture e aggiorna gli iscritti.
 
 ## Per gli sviluppatori
 
@@ -37,10 +40,12 @@ Impostazioni → Plugin, poi Apps → Plugins → My Plugins → PEBBLE PAINT PL
 ## Struttura
 
 ```
+src/c/PebblePaint.c   Rendering live sul watch
+src/pkjs/index.js     Bridge configmessage e coda AppMessage (disegno live)
 src/plugin/index.js   Script del plugin: sorgente image/drawing e handler config
 src/config.html       Editor di disegno (pagina impostazioni)
 src/icon.svg          Icona del plugin
 package.json          Manifest: projectType plugin, UUID, sorgenti dichiarate
-wscript               Build plugin: PBW con solo script e config page
+wscript               Build watchapp + plugin
 test/plugin.test.cjs  Test dello script del plugin
 ```

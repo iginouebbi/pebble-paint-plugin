@@ -38,14 +38,13 @@
     #clear, #save { display: block; width: 100%; min-height: 46px; margin: 10px 0 0; padding: 10px 14px; border: 1px solid #43524c; border-radius: 5px; background: #fff; color: #17231f; font-size: 15px; font-weight: 700; }
     #save { border-color: #195c4b; background: #195c4b; color: #fff; }
     #remove { display: block; width: 100%; margin: 10px 0 0; padding: 8px; border: 0; background: transparent; color: #60706a; font-size: 13px; }
-    header select { font-size: 12px; color: #60706a; background: transparent; border: 0; }
     #status { min-height: 18px; margin: 10px 0 0; color: #52635c; font-size: 12px; text-align: center; }
     @media (max-width: 360px) { body { padding: 12px 10px 24px; } #editor-row { gap: 4px; } .tool-rail { flex-basis: 34px; width: 34px; } }
   </style>
 </head>
 <body>
   <main>
-    <header><h1>PEBBLE PAINT PLUGIN</h1><select id="watch" aria-label="Anteprima schermo"><option value="200,228">Time 2 · 200 × 228</option><option value="260,260">Round 2 · 260 × 260</option><option value="144,168" selected>Classic · 144 × 168</option><option value="180,180">Time Round · 180 × 180</option></select></header>
+    <header><h1>PEBBLE PAINT PLUGIN</h1><span>144 × 168</span></header>
     <div id="editor-row">
       <aside class="tool-rail" id="brushes" aria-label="Dimensione pennello">
         <button class="brush" type="button" data-size="1" aria-label="Pennello piccolo" aria-pressed="false"><span class="brush-dot" style="width:2px;height:2px"></span></button>
@@ -70,8 +69,8 @@
     <input id="custom-color-picker" type="color" value="#ffffff" aria-label="Selettore colore personalizzato">
     <section class="toolbar">
       <button id="clear" type="button">Pulisci</button>
-      <button id="save" type="button">Salva disegno</button>
-      <button id="remove" type="button" hidden>Rimuovi disegno salvato</button>
+      <button id="save" type="button">Fine</button>
+      <button id="remove" type="button" hidden>Rimuovi disegno dal plugin</button>
       <p id="status" aria-live="polite"></p>
     </section>
   </main>
@@ -100,9 +99,29 @@
         if (!bridge) {
           return Promise.reject(new Error('Apri questa pagina dall’app Pebble'));
         }
-        if (bridge.readyTargets().indexOf('plugin') !== -1) {
+        if (bridge.readyTargets().indexOf('pkjs') !== -1) {
           return Promise.resolve(bridge);
         }
+        return new Promise(function(resolve) {
+          bridge.addEventListener('ready', function(event) {
+            if (event.target === 'pkjs') resolve(bridge);
+          });
+        });
+      }
+
+      function request(method, params) {
+        return waitForPkjs().then(function(bridge) {
+          return bridge.sendMessage('pkjs', { method: method, params: params || {} });
+        }).then(function(response) {
+          if (!response || !response.ok) throw new Error(response && response.error || 'Invio non riuscito');
+          return response.result;
+        });
+      }
+
+      function waitForPlugin() {
+        var bridge = window.Pebble;
+        if (!bridge) return Promise.reject(new Error('Apri questa pagina dall’app Pebble'));
+        if (bridge.readyTargets().indexOf('plugin') !== -1) return Promise.resolve(bridge);
         return new Promise(function(resolve) {
           bridge.addEventListener('ready', function(event) {
             if (event.target === 'plugin') resolve(bridge);
@@ -110,13 +129,13 @@
         });
       }
 
-      function request(type, params) {
+      function pluginRequest(type, params) {
         var message = { type: type };
         Object.keys(params || {}).forEach(function(key) { message[key] = params[key]; });
-        return waitForPkjs().then(function(bridge) {
+        return waitForPlugin().then(function(bridge) {
           return bridge.sendMessage('plugin', message);
         }).then(function(response) {
-          if (!response || response.error) throw new Error(response && response.error || 'Invio non riuscito');
+          if (!response || response.error) throw new Error(response && response.error || 'Plugin non raggiungibile');
           return response;
         });
       }
@@ -199,11 +218,38 @@
 
       function flush() {
         flushTimer = null;
-        pending = [];
-        status.textContent = 'Non salvato: premi Salva disegno per pubblicarlo';
+        if (sending || pending.length === 0) return;
+        var first = pending[0];
+        var batch = [];
+        if (!first) {
+          batch.push(pending.shift());
+        } else {
+          while (pending.length && batch.length < 12) {
+            var candidate = pending[0];
+            if (!candidate || candidate[2] !== first[2] || candidate[3] !== first[3]) break;
+            batch.push(pending.shift());
+          }
+        }
+        var batchColor = first ? first[2] : color;
+        var batchBrushSize = first ? first[3] : brushSize;
+        sending = true;
+        beginRequest.then(function() {
+          return request('points', { points: batch, color: batchColor, brushSize: batchBrushSize });
+        }).then(function() {
+          status.textContent = 'Disegno sincronizzato';
+        }).catch(function(error) {
+          status.textContent = error.message;
+        }).then(function() {
+          sending = false;
+          if (pending.length) flushTimer = window.setTimeout(flush, 20);
+        });
       }
 
-      function startDrawing() {}
+      function startDrawing() {
+        beginRequest = request('begin', { color: color, brushSize: brushSize, backgroundColor: backgroundColor }).catch(function(error) {
+          status.textContent = error.message;
+        });
+      }
 
       function pointFromTouch(touch) {
         var rect = surface.getBoundingClientRect();
@@ -231,6 +277,7 @@
         watch.style.width = watchWidth + 'px';
         watch.style.height = watchHeight + 'px';
         watch.classList.toggle('round', profile.shape === 'round');
+        document.querySelector('header span').textContent = screenWidth + ' × ' + screenHeight;
         render();
       }
 
@@ -277,6 +324,9 @@
           swatches[index].setAttribute('aria-pressed', swatches[index] === button ? 'true' : 'false');
         }
         render();
+        request('color', { color: color }).catch(function(error) {
+          status.textContent = error.message;
+        });
       });
 
       customColorPicker.addEventListener('input', function() {
@@ -287,6 +337,9 @@
           swatches[index].setAttribute('aria-pressed', swatches[index].classList.contains('custom-color') ? 'true' : 'false');
         }
         render();
+        request('color', { color: color }).catch(function(error) {
+          status.textContent = error.message;
+        });
       });
 
       document.getElementById('brushes').addEventListener('click', function(event) {
@@ -298,7 +351,9 @@
         for (var index = 0; index < brushes.length; index++) {
           brushes[index].setAttribute('aria-pressed', brushes[index] === button ? 'true' : 'false');
         }
-
+        request('size', { brushSize: brushSize }).catch(function(error) {
+          status.textContent = error.message;
+        });
       });
 
       document.getElementById('clear').addEventListener('click', function() {
@@ -310,30 +365,34 @@
       });
 
       document.getElementById('save').addEventListener('click', function() {
-        request('save', { drawing: { points: points.map(function(point) { return point ? point.slice() : null; }), color: color, brushSize: brushSize, backgroundColor: backgroundColor } }).then(function() {
-          document.getElementById('remove').hidden = false;
-          status.textContent = 'Salvato: le app compatibili possono usare il disegno';
+        var drawing = { points: points.map(function(point) { return point ? point.slice() : null; }), color: color, brushSize: brushSize, backgroundColor: backgroundColor };
+        request('save', drawing).then(function() {
+          return pluginRequest('save', { drawing: drawing });
+        }).then(function() {
+          window.location.href = 'pebblejs://close#' + encodeURIComponent('{}');
         }).catch(function(error) {
           status.textContent = error.message;
         });
       });
 
       document.getElementById('remove').addEventListener('click', function() {
-        request('remove').then(function() {
+        pluginRequest('remove').then(function() {
           document.getElementById('remove').hidden = true;
-          status.textContent = 'Disegno salvato rimosso';
+          status.textContent = 'Disegno rimosso dal plugin';
         }).catch(function(error) {
           status.textContent = error.message;
         });
       });
 
-      request('load').then(function(response) {
-        var saved = response.drawing || { points: [], color: 'ffffff', brushSize: 3, backgroundColor: '000000' };
+      pluginRequest('load').then(function(response) {
         document.getElementById('remove').hidden = !response.drawing;
+      }).catch(function() {});
+
+      request('load').then(function(saved) {
         color = saved.color || 'ffffff';
         backgroundColor = saved.backgroundColor || '000000';
         brushSize = saved.brushSize || 3;
-        applyDisplayProfile(displayProfile);
+        applyDisplayProfile(saved.display);
         if (Array.isArray(saved.points)) {
           points = saved.points.map(function(point) {
             if (!point) return null;
@@ -360,14 +419,11 @@
           brushes[brushIndex].setAttribute('aria-pressed', parseInt(brushes[brushIndex].getAttribute('data-size'), 10) === brushSize ? 'true' : 'false');
         }
         render();
-        status.textContent = response.drawing ? 'Disegno salvato caricato' : '';
+        startDrawing();
+        points.forEach(function(point) { pending.push(point ? point.slice() : null); });
+        flush();
       }).catch(function(error) {
         status.textContent = error.message;
-      });
-
-      document.getElementById('watch').addEventListener('change', function(event) {
-        var parts = event.target.value.split(',').map(Number);
-        applyDisplayProfile({ width: parts[0], height: parts[1], shape: parts[0] === parts[1] ? 'round' : 'rect' });
       });
 
       window.addEventListener('resize', function() {

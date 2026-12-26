@@ -1,1 +1,69 @@
-{"author":"iginoc","name":"pebble-paint-plugin","pebble":{"configPage":"src/config.html","displayName":"PEBBLE PAINT PLUGIN","plugin":{"description":"Disegna dal telefono e condividi il disegno con le app e le watchface Pebble compatibili.","script":"src/plugin/index.js","sources":[{"category":"image","items":["drawing"],"properties":{"name":["shortText"],"picture":["image"]},"suggestedRefreshIntervalSec":3600,"supportsMultiple":false}]},"projectType":"plugin","sdkVersion":"3","usesPermissions":[],"uuid":"a8716e2c-b500-46c1-b466-aced17f96493"},"scripts":{"test":"node --test test/*.test.cjs"},"version":"1.0.0"}
+{
+  "name": "pebble-paint-plugin",
+  "author": "iginoc",
+  "version": "1.1.0",
+  "keywords": [
+    "pebble-app"
+  ],
+  "private": true,
+  "scripts": {
+    "test": "node --test test/*.test.cjs"
+  },
+  "pebble": {
+    "displayName": "PEBBLE PAINT PLUGIN",
+    "uuid": "a8716e2c-b500-46c1-b466-aced17f96493",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "aplite",
+      "basalt",
+      "chalk",
+      "diorite",
+      "emery",
+      "flint",
+      "gabbro"
+    ],
+    "capabilities": [
+      "configurable"
+    ],
+    "configPage": "src/config.html",
+    "watchapp": {
+      "watchface": false
+    },
+    "messageKeys": [
+      "drawing",
+      "drawingChunk",
+      "pointOffset",
+      "drawingColor",
+      "drawingWidth",
+      "canvasBackground"
+    ],
+    "resources": {
+      "media": []
+    },
+    "plugin": {
+      "uuid": "a8716e2c-b500-46c1-b466-aced17f96493",
+      "name": "PEBBLE PAINT PLUGIN",
+      "description": "Disegna dal telefono in tempo reale sul Pebble e condividi il disegno con le app e le watchface compatibili.",
+      "script": "src/plugin/index.js",
+      "sources": [
+        {
+          "category": "image",
+          "items": [
+            "drawing"
+          ],
+          "properties": {
+            "name": [
+              "shortText"
+            ],
+            "picture": [
+              "image"
+            ]
+          },
+          "supportsMultiple": false,
+          "suggestedRefreshIntervalSec": 3600
+        }
+      ]
+    }
+  }
+}

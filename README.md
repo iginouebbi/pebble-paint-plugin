@@ -12,17 +12,17 @@ It is a watchapp and a plugin in one package.
 3. Draw with your finger. Every stroke appears on the watch at the same time.
 
 Brushes are on the left. Colors are on the right. The palette icon opens a
-custom color picker. **Pulisci** clears the drawing and sets the background
-to the selected color. **Fine** saves and closes the editor.
+custom color picker. **Clear** clears the drawing and sets the background
+to the selected color. **Done** saves and closes the editor.
 
 Keep the app open on the watch while you draw. It needs to be open to receive
 your strokes.
 
 ## Plugin
 
-When you tap **Fine**, the drawing is also saved in the plugin. Other Pebble
+When you tap **Done**, the drawing is also saved in the plugin. Other Pebble
 apps and watchfaces can read it as an image, for example as a background.
-Tap **Rimuovi disegno dal plugin** to remove it.
+Tap **Remove drawing from plugin** to remove it.
 
 For developers: read the single instance of `image/drawing` with
 `properties: ['picture']` and `iconPixelSize: { w: 200, h: 228 }`. Use your

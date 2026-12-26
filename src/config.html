@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -46,31 +46,31 @@
   <main>
     <header><h1>PEBBLE PAINT PLUGIN</h1><span>144 × 168</span></header>
     <div id="editor-row">
-      <aside class="tool-rail" id="brushes" aria-label="Dimensione pennello">
-        <button class="brush" type="button" data-size="1" aria-label="Pennello piccolo" aria-pressed="false"><span class="brush-dot" style="width:2px;height:2px"></span></button>
-        <button class="brush" type="button" data-size="3" aria-label="Pennello medio" aria-pressed="true"><span class="brush-dot" style="width:5px;height:5px"></span></button>
-        <button class="brush" type="button" data-size="5" aria-label="Pennello grande" aria-pressed="false"><span class="brush-dot" style="width:8px;height:8px"></span></button>
-        <button class="brush" type="button" data-size="8" aria-label="Pennello extra grande" aria-pressed="false"><span class="brush-dot" style="width:12px;height:12px"></span></button>
+      <aside class="tool-rail" id="brushes" aria-label="Brush size">
+        <button class="brush" type="button" data-size="1" aria-label="Small brush" aria-pressed="false"><span class="brush-dot" style="width:2px;height:2px"></span></button>
+        <button class="brush" type="button" data-size="3" aria-label="Medium brush" aria-pressed="true"><span class="brush-dot" style="width:5px;height:5px"></span></button>
+        <button class="brush" type="button" data-size="5" aria-label="Large brush" aria-pressed="false"><span class="brush-dot" style="width:8px;height:8px"></span></button>
+        <button class="brush" type="button" data-size="8" aria-label="Extra large brush" aria-pressed="false"><span class="brush-dot" style="width:12px;height:12px"></span></button>
       </aside>
       <div id="watch"><div id="surface"></div></div>
-      <aside class="tool-rail" id="palette" aria-label="Colore">
-        <button class="swatch" type="button" data-color="ffffff" aria-label="Bianco" aria-pressed="true"></button>
-        <button class="swatch" type="button" data-color="ff0000" aria-label="Rosso" aria-pressed="false"></button>
-        <button class="swatch" type="button" data-color="ff5500" aria-label="Arancione" aria-pressed="false"></button>
-        <button class="swatch" type="button" data-color="ffff00" aria-label="Giallo" aria-pressed="false"></button>
-        <button class="swatch" type="button" data-color="00ff00" aria-label="Verde" aria-pressed="false"></button>
-        <button class="swatch" type="button" data-color="00ffff" aria-label="Ciano" aria-pressed="false"></button>
-        <button class="swatch" type="button" data-color="0000ff" aria-label="Blu" aria-pressed="false"></button>
-        <button class="swatch custom-color" type="button" aria-label="Scegli un colore personalizzato" aria-pressed="false">
+      <aside class="tool-rail" id="palette" aria-label="Color">
+        <button class="swatch" type="button" data-color="ffffff" aria-label="White" aria-pressed="true"></button>
+        <button class="swatch" type="button" data-color="ff0000" aria-label="Red" aria-pressed="false"></button>
+        <button class="swatch" type="button" data-color="ff5500" aria-label="Orange" aria-pressed="false"></button>
+        <button class="swatch" type="button" data-color="ffff00" aria-label="Yellow" aria-pressed="false"></button>
+        <button class="swatch" type="button" data-color="00ff00" aria-label="Green" aria-pressed="false"></button>
+        <button class="swatch" type="button" data-color="00ffff" aria-label="Cyan" aria-pressed="false"></button>
+        <button class="swatch" type="button" data-color="0000ff" aria-label="Blue" aria-pressed="false"></button>
+        <button class="swatch custom-color" type="button" aria-label="Choose a custom color" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 0 18h1.4a2.1 2.1 0 0 0 1.5-3.6 1.1 1.1 0 0 1 .8-1.9H18a3 3 0 0 0 3-3c0-5.2-4-9.5-9-9.5Zm-5.3 9.2a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3.1-3.8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm4.5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3.1 3.8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></svg>
         </button>
       </aside>
     </div>
-    <input id="custom-color-picker" type="color" value="#ffffff" aria-label="Selettore colore personalizzato">
+    <input id="custom-color-picker" type="color" value="#ffffff" aria-label="Custom color picker">
     <section class="toolbar">
-      <button id="clear" type="button">Pulisci</button>
-      <button id="save" type="button">Fine</button>
-      <button id="remove" type="button" hidden>Rimuovi disegno dal plugin</button>
+      <button id="clear" type="button">Clear</button>
+      <button id="save" type="button">Done</button>
+      <button id="remove" type="button" hidden>Remove drawing from plugin</button>
       <p id="status" aria-live="polite"></p>
     </section>
   </main>
@@ -97,7 +97,7 @@
       function waitForPkjs() {
         var bridge = window.Pebble;
         if (!bridge) {
-          return Promise.reject(new Error('Apri questa pagina dall’app Pebble'));
+          return Promise.reject(new Error('Open this page from the Pebble app'));
         }
         if (bridge.readyTargets().indexOf('pkjs') !== -1) {
           return Promise.resolve(bridge);
@@ -113,14 +113,14 @@
         return waitForPkjs().then(function(bridge) {
           return bridge.sendMessage('pkjs', { method: method, params: params || {} });
         }).then(function(response) {
-          if (!response || !response.ok) throw new Error(response && response.error || 'Invio non riuscito');
+          if (!response || !response.ok) throw new Error(response && response.error || 'Sending failed');
           return response.result;
         });
       }
 
       function waitForPlugin() {
         var bridge = window.Pebble;
-        if (!bridge) return Promise.reject(new Error('Apri questa pagina dall’app Pebble'));
+        if (!bridge) return Promise.reject(new Error('Open this page from the Pebble app'));
         if (bridge.readyTargets().indexOf('plugin') !== -1) return Promise.resolve(bridge);
         return new Promise(function(resolve) {
           bridge.addEventListener('ready', function(event) {
@@ -135,7 +135,7 @@
         return waitForPlugin().then(function(bridge) {
           return bridge.sendMessage('plugin', message);
         }).then(function(response) {
-          if (!response || response.error) throw new Error(response && response.error || 'Plugin non raggiungibile');
+          if (!response || response.error) throw new Error(response && response.error || 'Plugin not reachable');
           return response;
         });
       }
@@ -236,7 +236,7 @@
         beginRequest.then(function() {
           return request('points', { points: batch, color: batchColor, brushSize: batchBrushSize });
         }).then(function() {
-          status.textContent = 'Disegno sincronizzato';
+          status.textContent = 'Drawing synced';
         }).catch(function(error) {
           status.textContent = error.message;
         }).then(function() {
@@ -378,7 +378,7 @@
       document.getElementById('remove').addEventListener('click', function() {
         pluginRequest('remove').then(function() {
           document.getElementById('remove').hidden = true;
-          status.textContent = 'Disegno rimosso dal plugin';
+          status.textContent = 'Drawing removed from plugin';
         }).catch(function(error) {
           status.textContent = error.message;
         });

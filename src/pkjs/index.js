@@ -22,7 +22,7 @@ Pebble.addEventListener('configmessage', function(event) {
     handleConfigRequest(request.method, params).then(function(result) {
         event.respond({ ok: true, result: result });
     }, function(error) {
-        console.log('Richiesta configurazione non riuscita: ' + error.message);
+        console.log('Config request failed: ' + error.message);
         event.respond({ ok: false, error: error.message });
     });
 });
@@ -130,7 +130,7 @@ function handleConfigRequest(method, params) {
         return Promise.resolve({ saved: true });
     }
 
-    return Promise.reject(new Error('Metodo sconosciuto: ' + method));
+    return Promise.reject(new Error('Unknown method: ' + method));
 }
 
 function clampBrushSize(value) {

@@ -1,51 +1,57 @@
 # PEBBLE PAINT PLUGIN
 
-Watchapp + plugin Pebble derivato dall'app [Pebble Paint](https://github.com/iginoc/pebble-paint),
-con la parte plugin strutturata come il demo [Image](https://github.com/coredevices/pebble-apps/tree/main/image)
-di Core Devices.
+Draw on your phone. See it live on your Pebble.
 
-La funzione principale è quella originale: apri PEBBLE PAINT PLUGIN sul watch,
-poi la sua pagina **Impostazioni** nell'app Pebble, e disegni dal telefono
-**in tempo reale** su entrambi gli schermi (pennelli a sinistra, colori a
-destra, tavolozza per il colore personalizzato, **Pulisci** azzera e imposta
-lo sfondo). L'app deve restare aperta sul watch per ricevere i tratti live.
+This app is based on [Pebble Paint](https://github.com/iginoc/pebble-paint).
+It is a watchapp and a plugin in one package.
 
-In più, con **Fine** il disegno viene anche pubblicato come sorgente immagine
-del plugin: le app e le watchface compatibili possono leggerlo e mostrarlo,
-per esempio come sfondo. **Rimuovi disegno dal plugin** interrompe le nuove
-letture e aggiorna gli iscritti.
+## How to use
 
-## Per gli sviluppatori
+1. Open PEBBLE PAINT PLUGIN on your watch.
+2. Open its Settings page in the Pebble app on your phone.
+3. Draw with your finger. Every stroke appears on the watch at the same time.
 
-Leggi la singola istanza di `image/drawing` con `properties: ['picture']` e
-`iconPixelSize: { w: 200, h: 228 }`, sostituendo le dimensioni del tuo layer.
-La bitmap è in `properties.picture.image` (4 bpp, palette fino a 16 colori
-Pebble). Nessun disegno salvato significa nessuna istanza. Salvare un nuovo
-disegno mantiene lo stesso instance ID (`drawing`) e aggiorna gli iscritti.
-Il disegno è conservato come lista di tratti vettoriali, quindi la bitmap
-viene rasterizzata alla dimensione esatta richiesta, inclusi schermi interi
-200 × 228 e 260 × 260.
+Brushes are on the left. Colors are on the right. The palette icon opens a
+custom color picker. **Pulisci** clears the drawing and sets the background
+to the selected color. **Fine** saves and closes the editor.
 
-## Build e test
+Keep the app open on the watch while you draw. It needs to be open to receive
+your strokes.
+
+## Plugin
+
+When you tap **Fine**, the drawing is also saved in the plugin. Other Pebble
+apps and watchfaces can read it as an image, for example as a background.
+Tap **Rimuovi disegno dal plugin** to remove it.
+
+For developers: read the single instance of `image/drawing` with
+`properties: ['picture']` and `iconPixelSize: { w: 200, h: 228 }`. Use your
+own layer size instead. The bitmap is in `properties.picture.image`
+(4 bpp, up to 16 Pebble colors). No saved drawing means no instances.
+
+## Build and test
 
 ```sh
 npm test
 pebble build
+pebble install --phone <ip-address>
 ```
 
-I plugin sono disattivati di default: attivarli nell'app Pebble in
-Impostazioni → Plugin, poi Apps → Plugins → My Plugins → PEBBLE PAINT PLUGIN
-→ Settings.
+It builds for all Pebble platforms: Aplite, Basalt, Chalk, Diorite, Emery,
+Flint and Gabbro. The editor adapts to your watch screen size and shape.
 
-## Struttura
+Plugins are off by default. Turn them on in the Pebble app under
+Settings → Plugins.
+
+## Files
 
 ```
-src/c/PebblePaint.c   Rendering live sul watch
-src/pkjs/index.js     Bridge configmessage e coda AppMessage (disegno live)
-src/plugin/index.js   Script del plugin: sorgente image/drawing e handler config
-src/config.html       Editor di disegno (pagina impostazioni)
-src/icon.svg          Icona del plugin
-package.json          Manifest: projectType plugin, UUID, sorgenti dichiarate
-wscript               Build watchapp + plugin
-test/plugin.test.cjs  Test dello script del plugin
+src/c/PebblePaint.c    Watch app: draws the strokes on screen
+src/pkjs/index.js      Phone bridge: sends strokes to the watch
+src/plugin/index.js    Plugin: shares the saved drawing as an image
+src/config.html        Drawing editor (Settings page)
+src/icon.svg           Plugin icon
+package.json           App and plugin manifest
+wscript                Build rules
+test/plugin.test.cjs   Plugin tests
 ```

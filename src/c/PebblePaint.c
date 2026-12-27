@@ -2,6 +2,7 @@
 
 static Window *s_window;
 static Layer *s_canvas_layer;
+static TextLayer *s_hint_layer;
 static GRect s_draw_bounds;
 static GBitmap *s_drawing_bitmap;
 static uint8_t *s_bitmap_data;
@@ -165,6 +166,9 @@ static void prv_inbox_received(DictionaryIterator *iter, void *context) {
     s_has_previous_point = true;
     s_break_before_next = false;
   }
+  if (s_hint_layer) {
+    layer_set_hidden(text_layer_get_layer(s_hint_layer), true);
+  }
   layer_mark_dirty(s_canvas_layer);
 }
 
@@ -190,9 +194,26 @@ static void prv_window_load(Window *window) {
   s_canvas_layer = layer_create(bounds);
   layer_set_update_proc(s_canvas_layer, prv_draw_canvas);
   layer_add_child(root, s_canvas_layer);
+
+  GRect hint_bounds = bounds;
+#if defined(PBL_ROUND)
+  hint_bounds = grect_inset(bounds, GEdgeInsets(28));
+#else
+  hint_bounds = grect_inset(bounds, GEdgeInsets(10));
+#endif
+  hint_bounds.origin.y = bounds.size.h / 2 - 42;
+  hint_bounds.size.h = 84;
+  s_hint_layer = text_layer_create(hint_bounds);
+  text_layer_set_background_color(s_hint_layer, GColorClear);
+  text_layer_set_text_color(s_hint_layer, GColorWhite);
+  text_layer_set_font(s_hint_layer, fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD));
+  text_layer_set_text_alignment(s_hint_layer, GTextAlignmentCenter);
+  text_layer_set_text(s_hint_layer, "Open the app settings on your phone to draw");
+  layer_add_child(root, text_layer_get_layer(s_hint_layer));
 }
 
 static void prv_window_unload(Window *window) {
+  text_layer_destroy(s_hint_layer);
   layer_destroy(s_canvas_layer);
   if (s_drawing_bitmap) {
     gbitmap_destroy(s_drawing_bitmap);

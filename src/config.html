@@ -122,9 +122,15 @@
         var bridge = window.Pebble;
         if (!bridge) return Promise.reject(new Error('Open this page from the Pebble app'));
         if (bridge.readyTargets().indexOf('plugin') !== -1) return Promise.resolve(bridge);
-        return new Promise(function(resolve) {
+        return new Promise(function(resolve, reject) {
+          var timer = window.setTimeout(function() {
+            reject(new Error('Plugin not reachable. Drawing is saved; tap Done again to retry.'));
+          }, 4000);
           bridge.addEventListener('ready', function(event) {
-            if (event.target === 'plugin') resolve(bridge);
+            if (event.target === 'plugin') {
+              window.clearTimeout(timer);
+              resolve(bridge);
+            }
           });
         });
       }
